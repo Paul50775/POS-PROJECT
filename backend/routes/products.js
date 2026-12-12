@@ -157,7 +157,13 @@ router.patch("/:id/stock", async (req, res) => {
 
 
 // ADD A PRODUCT (ADMIN ONLY)
-router.post("/", adminMiddleware, async (req, res) => {
+router.post("/", async (req, res) => {
+  if (!["Admin", "Pricing Office"].includes(req.user?.role)) {
+    return res.status(403).json({
+      message: "Only Admin and Pricing Office can add products.",
+    });
+  }
+
   try {
     const {
       name,
@@ -343,8 +349,13 @@ router.delete("/reset/all", adminMiddleware, async (req, res) => {
   }
 });
 
-// DELETE A PRODUCT (ADMIN ONLY)
-router.delete("/:id", adminMiddleware, async (req, res) => {
+// DELETE A PRODUCT (ADMIN AND PRICING OFFICE)
+router.delete("/:id", async (req, res) => {
+  if (!["Admin", "Pricing Office"].includes(req.user?.role)) {
+    return res.status(403).json({
+      message: "Only Admin and Pricing Office can delete products.",
+    });
+  }
   try {
     const productId = Number(req.params.id);
 

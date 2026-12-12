@@ -450,6 +450,38 @@ const updateProductPrice = async (productId, newPrice) => {
   }
 };
 
+const deleteProduct = async (productId) => {
+  try {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(
+      `http://localhost:5000/api/products/${productId}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      alert(data.message || "Failed to delete product.");
+      return;
+    }
+
+    setInventory((prev) =>
+      prev.filter((product) => product.id !== productId)
+    );
+
+    alert("Product deleted successfully.");
+  } catch (error) {
+    console.error("Delete product error:", error);
+    alert("Could not connect to the server.");
+  }
+};
+
 
 const saveNewProduct = async () => {
   if (
@@ -1261,6 +1293,7 @@ useEffect(() => {
   getExpiryStatus={getExpiryStatus}
   addProductToSale={addProductToSale}
   updateProductPrice={updateProductPrice}
+  deleteProduct={deleteProduct}
 />
         
         {["Admin", "Cashier"].includes(loggedInUser.role) && (

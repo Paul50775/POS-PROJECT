@@ -21,8 +21,10 @@ function ProductSection({
   getExpiryStatus,
   addProductToSale,
   updateProductPrice,
+  deleteProduct,
 }) {
   const [priceInputs, setPriceInputs] = useState({});
+  const [editingPriceId, setEditingPriceId] = useState(null);
 
   const isAdmin = loggedInUser.role === "Admin";
   const isPricingOffice = loggedInUser.role === "Pricing Office";
@@ -32,16 +34,16 @@ function ProductSection({
     <>
       <h2>Products</h2>
 
-      {isAdmin && (
-        <button
-          type="button"
-          onClick={() => setShowProductForm(!showProductForm)}
-        >
-          {showProductForm ? "Close Product Form" : "Manage Products"}
-        </button>
-      )}
+      {canViewInventory && (
+  <button
+    type="button"
+    onClick={() => setShowProductForm(!showProductForm)}
+  >
+    {showProductForm ? "Close Product Form" : "Manage Products"}
+  </button>
+)}
 
-      {isAdmin && showProductForm && (
+      {canViewInventory && showProductForm && (
         <div className="product-management-form">
           <h3>Add New Product</h3>
 
@@ -263,60 +265,103 @@ function ProductSection({
                     )}
 
                     {isPricingOffice ? (
-                      <div className="price-edit">
-                        <label>Selling Price (GH₵)</label>
+  <div className="price-edit">
+    <label>Selling Price (GH₵)</label>
 
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={
-                            priceInputs[product.id] !== undefined
-                              ? priceInputs[product.id]
-                              : product.price
-                          }
-                          onChange={(e) =>
-                            setPriceInputs((prev) => ({
-                              ...prev,
-                              [product.id]: e.target.value,
-                            }))
-                          }
-                        />
+    {editingPriceId === product.id ? (
+      <>
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          value={priceInputs[product.id] ?? product.price}
+          onChange={(e) =>
+            setPriceInputs((prev) => ({
+              ...prev,
+              [product.id]: e.target.value,
+            }))
+          }
+        />
 
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            const newPrice = priceInputs[product.id];
+        <button
+          type="button"
+          onClick={async () => {
+            const newPrice = priceInputs[product.id];
 
-                            if (
-                              newPrice === undefined ||
-                              newPrice === "" ||
-                              !Number.isFinite(Number(newPrice)) ||
-                              Number(newPrice) < 0
-                            ) {
-                              alert("Enter a valid selling price.");
-                              return;
-                            }
+            if (
+              newPrice === undefined ||
+              newPrice === "" ||
+              !Number.isFinite(Number(newPrice)) ||
+              Number(newPrice) < 0
+            ) {
+              alert("Enter a valid selling price.");
+              return;
+            }
 
-                            await updateProductPrice(product.id, newPrice);
+            await updateProductPrice(product.id, newPrice);
 
-                            setPriceInputs((prev) => {
-                              const updated = { ...prev };
-                              delete updated[product.id];
-                              return updated;
-                            });
-                          }}
-                        >
-                          Save Price
-                        </button>
-                      </div>
-                    ) : (
-                      <p>
-                        GH₵ {Number(product.price).toFixed(2)}
-                      </p>
-                    )}
+            setPriceInputs((prev) => {
+              const updated = { ...prev };
+              delete updated[product.id];
+              return updated;
+            });
+
+            setEditingPriceId(null);
+          }}
+        >
+          Save Price
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setEditingPriceId(null);
+            setPriceInputs((prev) => {
+              const updated = { ...prev };
+              delete updated[product.id];
+              return updated;
+            });
+          }}
+        >
+          Cancel
+        </button>
+      </>
+    ) : (
+      <>
+        <p>GH₵ {Number(product.price).toFixed(2)}</p>
+
+        <button
+          type="button"
+          onClick={() => setEditingPriceId(product.id)}
+        >
+          Edit Price
+        </button>
+      </>
+    )}
+  </div>
+) : (
+  <p>GH₵ {Number(product.price).toFixed(2)}</p>
+)}
 
                     <p>Stock: {product.stock}</p>
+
+                    {canViewInventory && (
+  <button
+    type="button"
+    onClick={() => {
+      const confirmDelete = window.confirm(
+        `Are you sure you want to delete ${product.name}?`
+      );
+
+      if (confirmDelete) {
+        deleteProduct(product.id);
+      }
+    }}
+    style={{ backgroundColor: "red", color: "white" }}
+  >
+    Delete Product
+  </button>
+)}
                   </div>
 
                   {!isPricingOffice && (
