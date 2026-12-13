@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { API_URL } from "../api";
 
 function UserManagement({ loggedInUser }) {
   const [username, setUsername] = useState("");

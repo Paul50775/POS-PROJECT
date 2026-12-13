@@ -1,3 +1,5 @@
+import { API_URL } from "../api";
+
 function PaymentSection({
   cashierName,
   setCashierName,
@@ -43,7 +45,7 @@ setReceiptNumber,
     try {
       const token = localStorage.getItem("token");
 
-      const response = await fetch("http://localhost:5000/api/sales", {
+      const response = await fetch(`${API_URL}/api/sales`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -99,7 +101,7 @@ setReceiptNumber(serverReceiptNumber);
 
       // Refresh inventory from the database
       const productsResponse = await fetch(
-        "http://localhost:5000/api/products",
+        `${API_URL}/api/products`,
         {
           headers: {
             Authorization: `Bearer ${token}`,

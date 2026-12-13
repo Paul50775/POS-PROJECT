@@ -18,6 +18,8 @@ import CashierCart from "./components/CashierCart";
 import PaymentSection from "./components/PaymentSection";
 import Receipt from "./components/Receipt";
 
+import { API_URL } from "./api";
+
 
 function App() {
   const barcodeInputRef = useRef(null);
@@ -92,7 +94,7 @@ useEffect(() => {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        "http://localhost:5000/api/products",
+        `${API_URL}/api/products`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
