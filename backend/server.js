@@ -23,7 +23,7 @@ pool.query("SELECT NOW()")
     console.log("PostgreSQL database connected successfully!");
   })
   .catch((error) => {
-    console.error("Database connection failed:", error.message);
+    console.error("Database connection failed:", error);
   });
 
 // ROUTES
