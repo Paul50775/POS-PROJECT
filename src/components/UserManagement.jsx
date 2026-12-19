@@ -16,7 +16,7 @@ function UserManagement({ loggedInUser }) {
   // FETCH USERS
   const fetchUsers = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/auth/users", {
+      const response = await fetch(`${API_URL}/api/auth/users`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -49,7 +49,7 @@ function UserManagement({ loggedInUser }) {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/register",
+        `${API_URL}/api/auth/register`,
         {
           method: "POST",
           headers: {
@@ -95,7 +95,7 @@ function UserManagement({ loggedInUser }) {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/auth/users/${userId}`,
+        `${API_URL}/api/auth/users/${userId}`,
         {
           method: "DELETE",
           headers: {

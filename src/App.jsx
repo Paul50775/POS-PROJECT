@@ -150,7 +150,7 @@ useEffect(() => {
     try {
       const token = localStorage.getItem("token");
 
-      const response = await fetch("http://localhost:5000/api/sales", {
+       const response = await fetch(`${API_URL}/api/sales`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -166,7 +166,7 @@ useEffect(() => {
       const salesWithItems = await Promise.all(
         salesData.map(async (sale) => {
           const itemsResponse = await fetch(
-            `http://localhost:5000/api/sales/${sale.id}/items`,
+            `${API_URL}/api/sales/${sale.id}/items`,
             {
               headers: {
                 Authorization: `Bearer ${token}`,
@@ -386,7 +386,7 @@ const addProduct = async () => {
     const token = localStorage.getItem("token");
 
     const response = await fetch(
-      `http://localhost:5000/api/products/barcode/${encodeURIComponent(barcode)}`,
+      `${API_URL}/api/products/barcode/${encodeURIComponent(barcode)}`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -421,7 +421,7 @@ const updateProductPrice = async (productId, newPrice) => {
     const token = localStorage.getItem("token");
 
     const response = await fetch(
-      `http://localhost:5000/api/products/${productId}/price`,
+      `${API_URL}/api/products/${productId}/price`,
       {
         method: "PATCH",
         headers: {
@@ -457,7 +457,7 @@ const deleteProduct = async (productId) => {
     const token = localStorage.getItem("token");
 
     const response = await fetch(
-      `http://localhost:5000/api/products/${productId}`,
+      `${API_URL}/api/products/${productId}`,
       {
         method: "DELETE",
         headers: {
@@ -525,7 +525,7 @@ const saveNewProduct = async () => {
   try {
     const token = localStorage.getItem("token");
 
-    const response = await fetch("http://localhost:5000/api/products", {
+    const response = await fetch(`${API_URL}/api/products`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -553,7 +553,7 @@ const saveNewProduct = async () => {
     }
 
     const productsResponse = await fetch(
-      "http://localhost:5000/api/products",
+      `${API_URL}/api/products`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -648,7 +648,7 @@ const restockProduct = async (id) => {
     const token = localStorage.getItem("token");
 
     const response = await fetch(
-      `http://localhost:5000/api/products/${id}/stock`,
+      `${API_URL}/api/products/${id}/stock`,
       {
         method: "PATCH",
         headers: {
@@ -805,7 +805,7 @@ useEffect(() => {
 const exportBackup = async () => {
   try {
     const response = await fetch(
-      "http://localhost:5000/api/sales/backup/full",
+      `${API_URL}/api/sales/backup/full`,
       {
         method: "GET",
         headers: {
@@ -878,7 +878,7 @@ const restoreBackup = async (event) => {
     if (!confirmed) return;
 
     const response = await fetch(
-      "http://localhost:5000/api/sales/backup/restore",
+      `${API_URL}/api/sales/backup/restore`,
       {
         method: "POST",
         headers: {
@@ -1484,7 +1484,7 @@ useEffect(() => {
     ) {
       try {
         const response = await fetch(
-          "http://localhost:5000/api/products/reset/all",
+          `${API_URL}/api/products/reset/all`,
           {
             method: "DELETE",
             headers: {
