@@ -18,4 +18,18 @@ pool.on("error", (error) => {
   console.error("Unexpected PostgreSQL error:", error.message);
 });
 
+pool.query(`
+  SELECT
+    current_database() AS database_name,
+    current_schema() AS schema_name,
+    current_user AS database_user,
+    to_regclass('public.users') AS users_table
+`)
+.then((result) => {
+  console.log("DATABASE CHECK:", result.rows[0]);
+})
+.catch((error) => {
+  console.error("DATABASE CHECK FAILED:", error.message);
+});
+
 module.exports = pool;
