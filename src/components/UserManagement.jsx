@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { API_URL } from "../api";
 
@@ -10,6 +11,10 @@ function UserManagement({ loggedInUser }) {
 
   const [users, setUsers] = useState([]);
   const [loadingUsers, setLoadingUsers] = useState(true);
+
+  const [changingUserId, setChangingUserId] = useState(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [changingPassword, setChangingPassword] = useState(false);
 
   const token = localStorage.getItem("token");
 
@@ -43,26 +48,18 @@ function UserManagement({ loggedInUser }) {
   // CREATE USER
   const handleCreateUser = async (e) => {
     e.preventDefault();
-
     setLoading(true);
     setMessage("");
 
     try {
-      const response = await fetch(
-        `${API_URL}/api/auth/register`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            username,
-            password,
-            role,
-          }),
-        }
-      );
+      const response = await fetch(`${API_URL}/api/auth/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ username, password, role }),
+      });
 
       const data = await response.json();
 
@@ -83,6 +80,45 @@ function UserManagement({ loggedInUser }) {
     }
   };
 
+  // CHANGE PASSWORD
+  const handleChangePassword = async (userId) => {
+    if (newPassword.length < 5) {
+      setMessage("Password must be at least 5 characters.");
+      return;
+    }
+
+    setChangingPassword(true);
+    setMessage("");
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/auth/users/${userId}/password`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ password: newPassword }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to change password.");
+      }
+
+      setMessage("Password changed successfully!");
+      setNewPassword("");
+      setChangingUserId(null);
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
   // DELETE USER
   const handleDeleteUser = async (userId, userName) => {
     const confirmed = window.confirm(
@@ -94,15 +130,12 @@ function UserManagement({ loggedInUser }) {
     setMessage("");
 
     try {
-      const response = await fetch(
-        `${API_URL}/api/auth/users/${userId}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await fetch(`${API_URL}/api/auth/users/${userId}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       const data = await response.json();
 
@@ -111,10 +144,10 @@ function UserManagement({ loggedInUser }) {
       }
 
       setUsers((currentUsers) =>
-  currentUsers.filter((user) => user.id !== userId)
-);
+        currentUsers.filter((user) => user.id !== userId)
+      );
 
-setMessage("User deleted successfully!");
+      setMessage("User deleted successfully!");
     } catch (error) {
       setMessage(error.message);
     }
@@ -134,26 +167,22 @@ setMessage("User deleted successfully!");
           required
         />
 
-        
         <label>Password (minimum 5 characters)</label>
-<input
-  type="password"
-  value={password}
-  onChange={(e) => setPassword(e.target.value)}
-  minLength={5}
-  required
-/>
+        <input
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          minLength={5}
+          required
+        />
 
         <label>Role</label>
-        <select
-  value={role}
-  onChange={(e) => setRole(e.target.value)}
->
-  <option value="Cashier">Cashier</option>
-  <option value="Accounts">Accounts</option>
-  <option value="Pricing Office">Pricing Office</option>
-  <option value="Admin">Admin</option>
-</select>
+        <select value={role} onChange={(e) => setRole(e.target.value)}>
+          <option value="Cashier">Cashier</option>
+          <option value="Accounts">Accounts</option>
+          <option value="Pricing Office">Pricing Office</option>
+          <option value="Admin">Admin</option>
+        </select>
 
         <button type="submit" disabled={loading}>
           {loading ? "Creating..." : "Create User"}
@@ -179,20 +208,64 @@ setMessage("User deleted successfully!");
                 <p>{user.role}</p>
               </div>
 
-              {user.id !== loggedInUser.id && (
+              <div>
                 <button
                   type="button"
-                  className="delete-user-button"
-                  onClick={() =>
-                    handleDeleteUser(user.id, user.username)
-                  }
+                  onClick={() => {
+                    setChangingUserId(
+                      changingUserId === user.id ? null : user.id
+                    );
+                    setNewPassword("");
+                    setMessage("");
+                  }}
                 >
-                  Delete
+                  Change Password
                 </button>
-              )}
 
-              {user.id === loggedInUser.id && (
-                <span>Current User</span>
+                {user.id !== loggedInUser.id && (
+                  <button
+                    type="button"
+                    className="delete-user-button"
+                    onClick={() =>
+                      handleDeleteUser(user.id, user.username)
+                    }
+                  >
+                    Delete
+                  </button>
+                )}
+                
+                {user.id === loggedInUser.id && <span> Current User</span>}
+              </div>
+
+              {changingUserId === user.id && (
+                <div>
+                  <label>New Password (minimum 5 characters)</label>
+                  <input
+                    type="password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    minLength={5}
+                    placeholder="Enter new password"
+                  />
+
+                  <button
+                    type="button"
+                    disabled={changingPassword}
+                    onClick={() => handleChangePassword(user.id)}
+                  >
+                    {changingPassword ? "Changing..." : "Save Password"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setChangingUserId(null);
+                      setNewPassword("");
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
               )}
             </div>
           ))}

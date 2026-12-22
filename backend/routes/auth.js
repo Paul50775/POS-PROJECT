@@ -176,6 +176,55 @@ router.get(
   }
 );
 
+// CHANGE A USER'S PASSWORD (ADMIN ONLY)
+router.patch(
+  "/users/:id/password",
+  authMiddleware,
+  adminMiddleware,
+  async (req, res) => {
+    try {
+      const userId = Number(req.params.id);
+      const { password } = req.body;
+
+      if (!Number.isInteger(userId) || userId <= 0) {
+        return res.status(400).json({
+          message: "Invalid user ID.",
+        });
+      }
+
+      if (typeof password !== "string" || password.length < 5) {
+        return res.status(400).json({
+          message: "Password must be at least 5 characters.",
+        });
+      }
+
+      const hashedPassword = await bcrypt.hash(password, 10);
+
+      const result = await pool.query(
+        "UPDATE users SET password = $1 WHERE id = $2 RETURNING id, username, role",
+        [hashedPassword, userId]
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          message: "User not found.",
+        });
+      }
+
+      res.json({
+        message: "Password changed successfully.",
+        user: result.rows[0],
+      });
+    } catch (error) {
+      console.error("Change password error:", error.message);
+
+      res.status(500).json({
+        message: "Failed to change password.",
+      });
+    }
+  }
+);
+
 // DELETE A USER (ADMIN ONLY)
 router.delete(
   "/users/:id",
